@@ -109,7 +109,7 @@ document.querySelectorAll("[data-brand-size]").forEach((select) => {
                 const selectedBrand = isOther ? customBrandInput.value.trim() : brands[select.value];
                 const count = stock[`${select.value}-${size}`];
                 const price = prices[`${select.value}-${size}`];
-                orderLink.href = getSMSOrderUrl(selectedBrand, size, price);
+                orderLink.href = getWhatsAppOrderUrl(selectedBrand, size, price);
                 if (Number.isInteger(count) && count <= 0) {
                     orderLink.setAttribute("aria-disabled", "true");
                     orderLink.removeAttribute("href");
@@ -177,8 +177,8 @@ const brandName = document.getElementById("brand-name");
 const cylinderSize = document.getElementById("cylinder-size");
 const brandMessage = document.getElementById("brand-message");
 
-function getSMSOrderUrl(brand, size, price) {
-    const pikbodaPhone = "+254722681754";
+function getWhatsAppOrderUrl(brand, size, price) {
+    const pikbodaPhone = "254722681754";
     const customer = JSON.parse(localStorage.getItem("pikboda-customer") || "null");
     const isSignedIn =
         sessionStorage.getItem("pikboda-customer-signed-in") === "authenticated" ||
@@ -201,7 +201,7 @@ function getSMSOrderUrl(brand, size, price) {
         `Price: ${priceText}`
     ].join("\n");
 
-    return `sms:${pikbodaPhone}?body=${encodeURIComponent(message)}`;
+    return `https://wa.me/${pikbodaPhone}?text=${encodeURIComponent(message)}`;
 }
 
 if (brandName && cylinderSize && brandMessage) {
@@ -227,7 +227,7 @@ if (brandName && cylinderSize && brandMessage) {
         const price = prices[`${query.get("brand")}-${size}`];
         const orderLink = document.getElementById("brand-order-now");
         if (orderLink) {
-            orderLink.href = getSMSOrderUrl(brand, size, price);
+            orderLink.href = getWhatsAppOrderUrl(brand, size, price);
         }
         const stock = JSON.parse(localStorage.getItem("pikboda-stock") || "{}");
         const stockCount = stock[`${query.get("brand")}-${size}`];
