@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Management | PikBoda</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="index.html" aria-label="PikBoda home">
+            <span class="brand-mark">P</span>
+            <span>PikBoda</span>
+        </a>
+        <a class="order-button header-order" href="index.html">Back to store</a>
+    </header>
+
+    <main class="management-page">
+        <section id="management-login" class="management-login" aria-labelledby="management-login-heading">
+            <span class="eyebrow">Restricted area</span>
+            <h1 id="management-login-heading">Management sign in</h1>
+            <p>Enter management credentials to update stock and prices.</p>
+            <form id="management-login-form" class="management-form">
+                <label for="management-username">Username</label>
+                <input id="management-username" name="username" autocomplete="username" required>
+                <label for="management-password">Password</label>
+                <input id="management-password" name="password" type="password" autocomplete="current-password" required>
+                <p id="management-login-error" class="management-error" role="alert"></p>
+                <button class="order-button order-button-primary" type="submit">Sign in</button>
+            </form>
+        </section>
+
+        <section id="management-stock" class="management-stock" aria-labelledby="management-stock-heading" hidden>
+            <div class="management-heading">
+                <div>
+                    <span class="eyebrow">Stock & pricing control</span>
+                    <h1 id="management-stock-heading">Available stock and prices</h1>
+                </div>
+                <button id="management-signout" class="order-button" type="button">Sign out</button>
+            </div>
+            <form id="stock-form" class="stock-form">
+                <div class="stock-toolbar">
+                    <label for="stock-search">Search brand</label>
+                    <input id="stock-search" type="search" placeholder="Type a brand name">
+                    <div class="size-filter" aria-label="Filter by cylinder size">
+                        <button type="button" class="size-filter-button active" data-size-filter="all">All sizes</button>
+                        <button type="button" class="size-filter-button" data-size-filter="6kg">6 kg</button>
+                        <button type="button" class="size-filter-button" data-size-filter="13kg">13 kg</button>
+                    </div>
+                </div>
+                <div id="stock-grid" class="stock-grid"></div>
+                <p id="stock-save-status" class="stock-save-status" role="status"></p>
+                <button class="order-button order-button-primary" type="submit">Save stock and prices</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="management.js" defer></script>
+</body>
+</html>

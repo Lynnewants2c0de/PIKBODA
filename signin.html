@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1979b6">
+    <title>Sign In | PikBoda</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="index.html" aria-label="PikBoda home">
+            <span class="brand-mark">P</span>
+            <span>PikBoda</span>
+        </a>
+        <a class="order-button header-signin" href="management.html">Management</a>
+        <a class="order-button header-order" href="index.html">Back to store</a>
+    </header>
+
+    <main class="signin-page">
+        <section class="signin-card" aria-labelledby="signin-heading">
+            <div class="signin-art">
+                <span class="eyebrow">PikBoda account</span>
+                <h1>Gas delivery, made simple.</h1>
+                <p>Sign in to continue to your PikBoda account.</p>
+                <img src="images/cylinder-13kg.jpg" alt="Gas cylinder available from PikBoda" loading="eager">
+            </div>
+            <div class="signin-panel">
+                <span class="eyebrow">Welcome back</span>
+                <h2 id="signin-heading">Sign in</h2>
+                <p class="signin-intro">Enter your account details below.</p>
+
+                <form id="signin-form" class="signin-form">
+                    <div id="signup-name-field" hidden>
+                        <label for="signin-name">Full name</label>
+                        <input id="signin-name" name="name" type="text"
+                            autocomplete="name" placeholder="Enter your full name">
+                    </div>
+
+                    <label for="signin-email">Email address</label>
+                    <input id="signin-email" name="email" type="email"
+                        autocomplete="email" placeholder="you@example.com" required>
+
+                    <label for="signin-password">Password</label>
+                    <input id="signin-password" name="password" type="password"
+                        autocomplete="current-password" placeholder="Enter your password" required>
+
+                    <label for="signin-phone">Phone number</label>
+                    <input id="signin-phone" name="phone" type="tel"
+                        autocomplete="tel" placeholder="+254 7XX XXX XXX" required>
+
+                    <label for="signin-location">Your delivery location</label>
+                    <input id="signin-location" name="location" type="text"
+                        autocomplete="street-address" placeholder="Enter your area or address">
+
+                    <p class="signin-notice" id="signin-notice" role="status">
+                        Sign in to manage your PikBoda account.
+                    </p>
+                    <button class="order-button order-button-primary" type="submit">Sign in</button>
+                </form>
+
+                <p class="signin-help">
+                    <span id="account-mode-help">New to PikBoda?</span>
+                    <a id="account-mode-toggle" href="#" role="button">Create an account</a>
+                </p>
+                <button id="signin-signout" class="order-button signin-signout" type="button" hidden>
+                    Sign out
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <script src="account-ui.js" defer></script>
+    <script src="signin.js" defer></script>
+</body>
+</html>

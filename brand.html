@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1979b6">
+    <title>Brand Details | PikBoda</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="index.html" aria-label="PikBoda home">
+            <span class="brand-mark">P</span>
+            <span>PikBoda</span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a class="active" href="cylinders.html">Shop Cylinders</a>
+            <a href="index.html#contact">Contact</a>
+        </nav>
+        <a class="order-button header-signin" href="signin.html">Sign in</a>
+        <a class="order-button header-order" href="cylinders.html">Back to shop</a>
+    </header>
+
+    <main class="brand-page">
+        <section class="brand-detail-card" aria-labelledby="brand-name">
+            <div class="brand-detail-copy">
+                <span class="eyebrow">Selected product</span>
+                <h1 id="brand-name">Loading brand...</h1>
+                <p id="cylinder-size"></p>
+                <p id="brand-cylinder-price" class="brand-cylinder-price"></p>
+                <p id="brand-order-summary" class="brand-order-summary"></p>
+                <p id="brand-message" aria-live="polite">
+                    Check availability, pricing, and refill options with PikBoda.
+                </p>
+                <div class="brand-detail-actions">
+                    <a id="brand-order-now" class="order-button order-button-primary" href="signin.html">
+                        Order now
+                    </a>
+                </div>
+            </div>
+            <div class="brand-cylinder-options">
+                <figure>
+                    <img id="brand-selected-photo" class="cylinder-image"
+                        alt="Selected gas cylinder"
+                        width="800" height="558" loading="lazy">
+                </figure>
+            </div>
+        </section>
+    </main>
+
+    <script src="account-ui.js" defer></script>
+    <script src="brand.js" defer></script>
+</body>
+</html>

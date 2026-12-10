@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1979b6">
+    <title>PikBoda - Cylinders</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="index.html" aria-label="PikBoda home">
+            <span class="brand-mark">P</span>
+            <span>PikBoda</span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a class="active" href="cylinders.html">Shop Cylinders</a>
+            <a href="index.html#contact">Contact</a>
+        </nav>
+        <a class="order-button header-signin" href="signin.html">Sign in</a>
+        <a class="order-button header-order" href="index.html">Back home</a>
+    </header>
+
+    <main class="shop-page">
+        <div class="page-heading">
+            <span class="eyebrow">PikBoda store</span>
+            <h1>Choose a gas cylinder</h1>
+            <p>Select a size, then choose your preferred brand.</p>
+        </div>
+
+        <section class="shop-section" aria-labelledby="cylinder-options-heading">
+            <h2 class="visually-hidden" id="cylinder-options-heading">Available Cylinder Sizes</h2>
+
+            <div class="product-grid cylinder-grid">
+            <article class="product-card cylinder-card">
+                <figure class="product-image">
+                    <img class="cylinder-image"
+                        src="images/cylinder-6kg.jpg"
+                        alt="6 kg gas cylinder"
+                        width="800" height="558" loading="lazy">
+                </figure>
+                <div class="product-info">
+                    <span class="product-tag">Compact</span>
+                    <h3>6 kg Cylinder</h3>
+                    <p class="cylinder-price" data-price-size="6kg" aria-live="polite"></p>
+                    <p>A compact option for smaller households or occasional use.</p>
+                    <label for="brand-6kg">Choose a brand</label>
+                    <select id="brand-6kg" name="brand-6kg" data-brand-size="6kg">
+                    <option value="">Select a Brand</option>
+                    <option value="k-gas">K-Gas</option>
+                    <option value="totalenergies">TotalEnergies</option>
+                    <option value="rubis-gas">Rubis Gas</option>
+                    <option value="progas">ProGas</option>
+                    <option value="taifa-gas">Taifa Gas</option>
+                    <option value="lake-gas">Lake Gas</option>
+                    <option value="hassgas">HassGas</option>
+                    <option value="hashigas">Hashi Gas</option>
+                    <option value="supagas">SupaGas</option>
+                    <option value="afri-gas">Afri Gas</option>
+                    <option value="mix">Mix</option>
+                    <option value="ola-energy">OLA Energy</option>
+                    <option value="other">Other</option>
+                    </select>
+                    <div class="custom-brand-field" data-custom-brand-for="6kg" hidden>
+                        <label for="custom-brand-6kg">Enter custom cylinder brand</label>
+                        <input id="custom-brand-6kg" type="text" maxlength="80"
+                            placeholder="For example: Brand Name">
+                    </div>
+                    <p class="stock-status" data-stock-size="6kg" aria-live="polite"></p>
+                    <div class="cylinder-actions">
+                        <button class="order-button order-button-primary" type="button" data-brand-details-for="6kg" disabled>
+                            View brand details
+                        </button>
+                        <a class="order-button" data-brand-order-for="6kg" href="signin.html" aria-disabled="true">
+                            Order now
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="product-card cylinder-card">
+                <figure class="product-image">
+                    <img class="cylinder-image"
+                        src="images/cylinder-13kg.jpg"
+                        alt="13 kg gas cylinder"
+                        width="800" height="1200" loading="lazy">
+                </figure>
+                <div class="product-info">
+                    <span class="product-tag">Best value</span>
+                    <h3>13 kg Cylinder</h3>
+                    <p class="cylinder-price" data-price-size="13kg" aria-live="polite"></p>
+                    <p>A larger option for regular cooking and family households.</p>
+                    <label for="brand-13kg">Choose a brand</label>
+                    <select id="brand-13kg" name="brand-13kg" data-brand-size="13kg">
+                    <option value="">Select a Brand</option>
+                    <option value="k-gas">K-Gas</option>
+                    <option value="totalenergies">TotalEnergies</option>
+                    <option value="rubis-gas">Rubis Gas</option>
+                    <option value="progas">ProGas</option>
+                    <option value="taifa-gas">Taifa Gas</option>
+                    <option value="lake-gas">Lake Gas</option>
+                    <option value="hassgas">HassGas</option>
+                    <option value="hashigas">Hashi Gas</option>
+                    <option value="supagas">SupaGas</option>
+                    <option value="afri-gas">Afri Gas</option>
+                    <option value="mix">Mix</option>
+                    <option value="ola-energy">OLA Energy</option>
+                    <option value="other">Other</option>
+                    </select>
+                    <div class="custom-brand-field" data-custom-brand-for="13kg" hidden>
+                        <label for="custom-brand-13kg">Enter custom cylinder brand</label>
+                        <input id="custom-brand-13kg" type="text" maxlength="80"
+                            placeholder="For example: Brand Name">
+                    </div>
+                    <p class="stock-status" data-stock-size="13kg" aria-live="polite"></p>
+                    <div class="cylinder-actions">
+                        <button class="order-button order-button-primary" type="button" data-brand-details-for="13kg" disabled>
+                            View brand details
+                        </button>
+                        <a class="order-button" data-brand-order-for="13kg" href="signin.html" aria-disabled="true">
+                            Order now
+                        </a>
+                    </div>
+                </div>
+            </article>
+            </div>
+        </section>
+
+        <section class="custom-cylinder" aria-labelledby="custom-cylinder-heading">
+            <h2 id="custom-cylinder-heading">Need a Different Cylinder?</h2>
+            <label for="custom-cylinder">Describe the cylinder you need, including its size or brand:</label>
+            <textarea id="custom-cylinder" name="custom-cylinder" rows="3"
+                placeholder="For example: 9 kg cylinder, Brand Name"></textarea>
+        </section>
+    </main>
+    <script src="account-ui.js" defer></script>
+    <script src="brand.js" defer></script>
+</body>
+</html>
