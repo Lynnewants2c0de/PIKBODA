@@ -21,6 +21,7 @@
             <span class="eyebrow">Restricted area</span>
             <h1 id="management-login-heading">Management sign in</h1>
             <p>Enter management credentials to update stock and prices.</p>
+            <p id="management-login-status" class="stock-save-status" role="status"></p>
             <form id="management-login-form" class="management-form">
                 <label for="management-email">Email</label>
                 <input id="management-email" name="email" type="email" autocomplete="username" required>
@@ -28,6 +29,23 @@
                 <input id="management-password" name="password" type="password" autocomplete="current-password" required>
                 <p id="management-login-error" class="management-error" role="alert"></p>
                 <button class="order-button order-button-primary" type="submit">Sign in</button>
+            </form>
+        </section>
+
+        <section id="management-recovery" class="management-login" aria-labelledby="management-recovery-heading" hidden>
+            <span class="eyebrow">Account recovery</span>
+            <h1 id="management-recovery-heading">Set a new password</h1>
+            <p>Choose a new password for your PikBoda management account.</p>
+            <form id="management-recovery-form" class="management-form">
+                <label for="management-new-password">New password</label>
+                <input id="management-new-password" name="password" type="password"
+                    autocomplete="new-password" minlength="6" required>
+                <label for="management-confirm-password">Confirm new password</label>
+                <input id="management-confirm-password" name="password-confirmation" type="password"
+                    autocomplete="new-password" minlength="6" required>
+                <p id="management-recovery-error" class="management-error" role="alert"></p>
+                <p id="management-recovery-status" class="stock-save-status" role="status"></p>
+                <button class="order-button order-button-primary" type="submit">Update password</button>
             </form>
         </section>
 
