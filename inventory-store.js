@@ -93,6 +93,20 @@
         return session;
     }
 
+    async function updatePassword(accessToken, password) {
+        if (!accessToken) {
+            throw new Error("The password recovery link is invalid or expired.");
+        }
+
+        return request("/auth/v1/user", {
+            method: "PUT",
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            },
+            body: JSON.stringify({ password })
+        });
+    }
+
     async function save(inventory, accessToken) {
         if (!accessToken) {
             throw new Error("Your management session has expired. Sign in again.");
@@ -117,5 +131,5 @@
         return normalizeInventory(rows[0]);
     }
 
-    global.PikBodaInventory = Object.freeze({ load, signIn, save });
+    global.PikBodaInventory = Object.freeze({ load, signIn, updatePassword, save });
 })(window);
