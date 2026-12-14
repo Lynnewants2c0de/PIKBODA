@@ -1,5 +1,10 @@
 const loginForm = document.getElementById("management-login-form");
 const loginSection = document.getElementById("management-login");
+const loginStatus = document.getElementById("management-login-status");
+const recoverySection = document.getElementById("management-recovery");
+const recoveryForm = document.getElementById("management-recovery-form");
+const recoveryError = document.getElementById("management-recovery-error");
+const recoveryStatus = document.getElementById("management-recovery-status");
 const stockSection = document.getElementById("management-stock");
 const loginError = document.getElementById("management-login-error");
 const stockGrid = document.getElementById("stock-grid");
@@ -7,6 +12,19 @@ const stockForm = document.getElementById("stock-form");
 const saveStatus = document.getElementById("stock-save-status");
 const managementSessionKey = "pikboda-management-access-token";
 const saveButton = stockForm.querySelector('button[type="submit"]');
+const recoveryParams = new URLSearchParams(window.location.hash.slice(1));
+let recoveryAccessToken = "";
+
+if (recoveryParams.get("type") === "recovery") {
+    recoveryAccessToken = recoveryParams.get("access_token") || "";
+    loginSection.hidden = true;
+    recoverySection.hidden = false;
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    if (!recoveryAccessToken) {
+        recoveryError.textContent = "This recovery link is invalid or expired. Request a new password recovery email.";
+        recoveryForm.querySelector('button[type="submit"]').disabled = true;
+    }
+}
 
 const stockBrands = [
     ["k-gas", "K-Gas"],
@@ -133,7 +151,7 @@ async function showStockSection() {
     }
 }
 
-if (sessionStorage.getItem(managementSessionKey)) {
+if (recoverySection.hidden && sessionStorage.getItem(managementSessionKey)) {
     showStockSection();
 }
 
@@ -151,6 +169,7 @@ document.querySelectorAll(".size-filter-button").forEach((button) => {
 loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     loginError.textContent = "";
+    loginStatus.textContent = "";
 
     const email = document.getElementById("management-email").value.trim();
     const password = document.getElementById("management-password").value;
@@ -161,6 +180,42 @@ loginForm.addEventListener("submit", async (event) => {
         await showStockSection();
     } catch (error) {
         loginError.textContent = `Unable to sign in: ${error.message}`;
+    }
+});
+
+recoveryForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    recoveryError.textContent = "";
+    recoveryStatus.textContent = "";
+
+    if (!recoveryAccessToken) {
+        recoveryError.textContent = "This recovery link is invalid or expired. Request a new password recovery email.";
+        return;
+    }
+
+    const newPassword = document.getElementById("management-new-password").value;
+    const confirmation = document.getElementById("management-confirm-password").value;
+    if (newPassword !== confirmation) {
+        recoveryError.textContent = "The passwords do not match.";
+        return;
+    }
+
+    const recoveryButton = recoveryForm.querySelector('button[type="submit"]');
+    recoveryButton.disabled = true;
+    recoveryStatus.textContent = "Updating your password...";
+    try {
+        await window.PikBodaInventory.updatePassword(recoveryAccessToken, newPassword);
+        recoveryAccessToken = "";
+        sessionStorage.removeItem(managementSessionKey);
+        recoverySection.hidden = true;
+        loginSection.hidden = false;
+        recoveryForm.reset();
+        loginStatus.textContent = "Password updated. Sign in with your new password.";
+    } catch (error) {
+        recoveryError.textContent = `Unable to update password: ${error.message}`;
+        recoveryStatus.textContent = "";
+    } finally {
+        recoveryButton.disabled = false;
     }
 });
 
