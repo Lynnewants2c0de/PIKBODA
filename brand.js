@@ -59,6 +59,27 @@ const brandImages = {
     },
 };
 
+function showInventoryLoadError(error) {
+    const message = `Unable to load shared prices and availability: ${error.message}`;
+    document.querySelectorAll("[data-stock-size], [data-price-size]").forEach((status) => {
+        status.textContent = message;
+    });
+    const brandMessage = document.getElementById("brand-message");
+    if (brandMessage) {
+        brandMessage.textContent = message;
+    }
+    document.querySelectorAll("[data-brand-order-for], #brand-order-now").forEach((link) => {
+        link.setAttribute("aria-disabled", "true");
+        link.removeAttribute("href");
+    });
+}
+
+const inventoryPromise = window.PikBodaInventory.load()
+    .catch((error) => {
+        showInventoryLoadError(error);
+        return null;
+    });
+
 document.querySelectorAll("[data-brand-size]").forEach((select) => {
     const size = select.dataset.brandSize;
     const detailsButton = document.querySelector(
@@ -74,22 +95,25 @@ document.querySelectorAll("[data-brand-size]").forEach((select) => {
         return;
     }
 
-    customBrandInput?.addEventListener("input", () => {
+    customBrandInput?.addEventListener("input", async () => {
         const isOther = select.value === "other";
         const hasCustomBrand = Boolean(customBrandInput.value.trim());
         detailsButton.disabled = isOther && !hasCustomBrand;
         if (orderLink) {
-            const stock = JSON.parse(localStorage.getItem("pikboda-stock") || "{}");
-            const count = stock[`${select.value}-${size}`];
-            if ((isOther && !hasCustomBrand) || (Number.isInteger(count) && count <= 0)) {
+            const inventory = await inventoryPromise;
+            const count = inventory?.stock[`${select.value}-${size}`];
+            if (!inventory || (isOther && !hasCustomBrand) || (Number.isInteger(count) && count <= 0)) {
                 orderLink.setAttribute("aria-disabled", "true");
+                orderLink.removeAttribute("href");
             } else {
                 orderLink.removeAttribute("aria-disabled");
+                const price = inventory.prices[`${select.value}-${size}`];
+                orderLink.href = getWhatsAppOrderUrl(customBrandInput.value.trim(), size, price);
             }
         }
     });
 
-    select.addEventListener("change", () => {
+    select.addEventListener("change", async () => {
         const isOther = select.value === "other";
         if (customBrandField) {
             customBrandField.hidden = !isOther;
@@ -98,17 +122,19 @@ document.querySelectorAll("[data-brand-size]").forEach((select) => {
             customBrandInput.value = "";
         }
         detailsButton.disabled = !brands[select.value] || (isOther && !customBrandInput?.value.trim());
+        const inventory = await inventoryPromise;
+        if (!inventory) {
+            return;
+        }
         if (orderLink) {
             if (!select.value || (isOther && !customBrandInput?.value.trim())) {
                 orderLink.setAttribute("aria-disabled", "true");
                 orderLink.removeAttribute("href");
             } else {
                 orderLink.removeAttribute("aria-disabled");
-                const stock = JSON.parse(localStorage.getItem("pikboda-stock") || "{}");
-                const prices = JSON.parse(localStorage.getItem("pikboda-prices") || "{}");
                 const selectedBrand = isOther ? customBrandInput.value.trim() : brands[select.value];
-                const count = stock[`${select.value}-${size}`];
-                const price = prices[`${select.value}-${size}`];
+                const count = inventory.stock[`${select.value}-${size}`];
+                const price = inventory.prices[`${select.value}-${size}`];
                 orderLink.href = getWhatsAppOrderUrl(selectedBrand, size, price);
                 if (Number.isInteger(count) && count <= 0) {
                     orderLink.setAttribute("aria-disabled", "true");
@@ -124,10 +150,8 @@ document.querySelectorAll("[data-brand-size]").forEach((select) => {
             if (priceStatus) priceStatus.textContent = "";
             return;
         }
-        const stock = JSON.parse(localStorage.getItem("pikboda-stock") || "{}");
-        const prices = JSON.parse(localStorage.getItem("pikboda-prices") || "{}");
-        const count = stock[`${select.value}-${size}`];
-        const price = prices[`${select.value}-${size}`];
+        const count = inventory.stock[`${select.value}-${size}`];
+        const price = inventory.prices[`${select.value}-${size}`];
         const stockText = Number.isInteger(count)
             ? `${count > 0 ? `${count} available` : "Currently out of stock"}`
             : "Stock not set";
@@ -204,7 +228,11 @@ function getWhatsAppOrderUrl(brand, size, price) {
     return `https://wa.me/${pikbodaPhone}?text=${encodeURIComponent(message)}`;
 }
 
-if (brandName && cylinderSize && brandMessage) {
+(async () => {
+    if (!brandName || !cylinderSize || !brandMessage) {
+        return;
+    }
+
     const query = new URLSearchParams(window.location.search);
     const brand = query.get("brand") === "other" && query.get("customBrand")
         ? query.get("customBrand")
@@ -223,14 +251,21 @@ if (brandName && cylinderSize && brandMessage) {
     } else {
         brandName.textContent = brand;
         cylinderSize.textContent = `Selected cylinder size: ${size === "6kg" ? "6 kg" : "13 kg"}`;
-        const prices = JSON.parse(localStorage.getItem("pikboda-prices") || "{}");
-        const price = prices[`${query.get("brand")}-${size}`];
         const orderLink = document.getElementById("brand-order-now");
         if (orderLink) {
-            orderLink.href = getWhatsAppOrderUrl(brand, size, price);
+            orderLink.setAttribute("aria-disabled", "true");
+            orderLink.removeAttribute("href");
         }
-        const stock = JSON.parse(localStorage.getItem("pikboda-stock") || "{}");
-        const stockCount = stock[`${query.get("brand")}-${size}`];
+        const inventory = await inventoryPromise;
+        if (!inventory) {
+            return;
+        }
+        const price = inventory.prices[`${query.get("brand")}-${size}`];
+        const stockCount = inventory.stock[`${query.get("brand")}-${size}`];
+        if (orderLink) {
+            orderLink.href = getWhatsAppOrderUrl(brand, size, price);
+            orderLink.removeAttribute("aria-disabled");
+        }
         const priceText = Number.isInteger(price)
             ? `Price: KSh ${price.toLocaleString()}`
             : "Price not set";
@@ -279,4 +314,4 @@ if (brandName && cylinderSize && brandMessage) {
             }
         }
     }
-}
+})();

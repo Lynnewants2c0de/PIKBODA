@@ -21,8 +21,8 @@
             <h1 id="management-login-heading">Management sign in</h1>
             <p>Enter management credentials to update stock and prices.</p>
             <form id="management-login-form" class="management-form">
-                <label for="management-username">Username</label>
-                <input id="management-username" name="username" autocomplete="username" required>
+                <label for="management-email">Email</label>
+                <input id="management-email" name="email" type="email" autocomplete="username" required>
                 <label for="management-password">Password</label>
                 <input id="management-password" name="password" type="password" autocomplete="current-password" required>
                 <p id="management-login-error" class="management-error" role="alert"></p>
@@ -50,11 +50,13 @@
                 </div>
                 <div id="stock-grid" class="stock-grid"></div>
                 <p id="stock-save-status" class="stock-save-status" role="status"></p>
-                <button class="order-button order-button-primary" type="submit">Save stock and prices</button>
+                <button class="order-button order-button-primary" type="submit" disabled>Save stock and prices</button>
             </form>
         </section>
     </main>
 
+    <script src="supabase-config.js" defer></script>
+    <script src="inventory-store.js" defer></script>
     <script src="management.js" defer></script>
 </body>
 </html>

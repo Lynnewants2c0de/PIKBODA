@@ -5,11 +5,8 @@ const loginError = document.getElementById("management-login-error");
 const stockGrid = document.getElementById("stock-grid");
 const stockForm = document.getElementById("stock-form");
 const saveStatus = document.getElementById("stock-save-status");
-
-const managementCredentials = {
-    username: "admin",
-    password: "admin@pik.boda2026"
-};
+const managementSessionKey = "pikboda-management-access-token";
+const saveButton = stockForm.querySelector('button[type="submit"]');
 
 const stockBrands = [
     ["k-gas", "K-Gas"],
@@ -27,33 +24,34 @@ const stockBrands = [
     ["other", "Other"]
 ];
 
-function getStock() {
-    try {
-        return JSON.parse(localStorage.getItem("pikboda-stock")) || {};
-    } catch {
-        return {};
-    }
-}
-
-function getPrices() {
-    try {
-        return JSON.parse(localStorage.getItem("pikboda-prices")) || {};
-    } catch {
-        return {};
-    }
-}
-
+let inventory = { stock: {}, prices: {} };
 let activeSizeFilter = "all";
+let inventoryLoaded = false;
 
-function showStockSection() {
-    loginSection.hidden = true;
-    stockSection.hidden = false;
-    renderStock();
+function showInventoryError(error) {
+    saveStatus.textContent = `Unable to load shared prices and stock: ${error.message}`;
+}
+
+function getLegacyInventory() {
+    try {
+        const stock = JSON.parse(localStorage.getItem("pikboda-stock") || "{}");
+        const prices = JSON.parse(localStorage.getItem("pikboda-prices") || "{}");
+        if (
+            !stock || typeof stock !== "object" || Array.isArray(stock) ||
+            !prices || typeof prices !== "object" || Array.isArray(prices)
+        ) {
+            throw new Error("Stored prices or stock have an invalid format.");
+        }
+        return {
+            stock,
+            prices
+        };
+    } catch {
+        throw new Error("The prices stored on this device could not be read.");
+    }
 }
 
 function renderStock() {
-    const stock = getStock();
-    const prices = getPrices();
     stockGrid.innerHTML = "";
 
     stockBrands.forEach(([brandId, brandName]) => {
@@ -80,12 +78,12 @@ function renderStock() {
                     <label>
                         <span>Availability / stock</span>
                         <input type="number" name="stock-${key}" min="0" step="1"
-                            value="${stock[key] ?? 0}" aria-label="${brandName} ${sizeName} available stock">
+                            value="${inventory.stock[key] ?? 0}" aria-label="${brandName} ${sizeName} available stock">
                     </label>
                     <label>
                         <span>Price (KSh)</span>
                         <input type="number" name="price-${key}" min="0" step="1"
-                            value="${prices[key] ?? ""}" placeholder="Enter price"
+                            value="${inventory.prices[key] ?? ""}" placeholder="Enter price"
                             aria-label="${brandName} ${sizeName} price">
                     </label>
                 </div>
@@ -97,24 +95,46 @@ function renderStock() {
     });
 }
 
-if (
-    sessionStorage.getItem("pikboda-management") === "authenticated" ||
-    localStorage.getItem("pikboda-management-signed-in") === "authenticated"
-) {
-    sessionStorage.setItem("pikboda-management", "authenticated");
-    showStockSection();
+async function showStockSection() {
+    loginSection.hidden = true;
+    stockSection.hidden = false;
+    inventoryLoaded = false;
+    saveButton.disabled = true;
+    saveStatus.textContent = "Loading shared prices and stock...";
+
+    try {
+        let foundLocalInventory = false;
+        inventory = await window.PikBodaInventory.load();
+        const hasSharedInventory =
+            Object.keys(inventory.stock).length > 0 ||
+            Object.keys(inventory.prices).length > 0;
+        if (!hasSharedInventory) {
+            const legacyInventory = getLegacyInventory();
+            const hasLegacyInventory =
+                Object.keys(legacyInventory.stock).length > 0 ||
+                Object.keys(legacyInventory.prices).length > 0;
+            if (hasLegacyInventory) {
+                inventory = legacyInventory;
+                foundLocalInventory = true;
+                saveStatus.textContent =
+                    "Found prices and stock on this device. Review them and save to share them across devices.";
+            }
+        }
+        inventoryLoaded = true;
+        saveButton.disabled = false;
+        renderStock();
+        if (!foundLocalInventory) {
+            saveStatus.textContent = "";
+        }
+    } catch (error) {
+        inventoryLoaded = false;
+        saveButton.disabled = true;
+        showInventoryError(error);
+    }
 }
 
-const savedManagementAccount = (() => {
-    try {
-        return JSON.parse(localStorage.getItem("pikboda-management-account")) || null;
-    } catch {
-        return null;
-    }
-})();
-
-if (savedManagementAccount?.username) {
-    document.getElementById("management-username").value = savedManagementAccount.username;
+if (sessionStorage.getItem(managementSessionKey)) {
+    showStockSection();
 }
 
 document.getElementById("stock-search")?.addEventListener("input", renderStock);
@@ -128,55 +148,74 @@ document.querySelectorAll(".size-filter-button").forEach((button) => {
     });
 });
 
-loginForm.addEventListener("submit", (event) => {
+loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const username = document.getElementById("management-username").value.trim();
+    loginError.textContent = "";
+
+    const email = document.getElementById("management-email").value.trim();
     const password = document.getElementById("management-password").value;
 
-    if (username === managementCredentials.username && password === managementCredentials.password) {
-        sessionStorage.setItem("pikboda-management", "authenticated");
-        localStorage.setItem("pikboda-management-signed-in", "authenticated");
-        localStorage.setItem("pikboda-management-account", JSON.stringify({
-            username,
-            savedAt: new Date().toISOString()
-        }));
-        loginError.textContent = "";
-        showStockSection();
-    } else {
-        loginError.textContent = "Incorrect management username or password.";
+    try {
+        const session = await window.PikBodaInventory.signIn(email, password);
+        sessionStorage.setItem(managementSessionKey, session.access_token);
+        await showStockSection();
+    } catch (error) {
+        loginError.textContent = `Unable to sign in: ${error.message}`;
     }
 });
 
-stockForm.addEventListener("submit", (event) => {
+stockForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const stock = {};
-    const prices = {};
+    if (!inventoryLoaded) {
+        saveStatus.textContent = "Prices and stock are not loaded. Reload before saving.";
+        return;
+    }
+
+    const nextInventory = {
+        stock: { ...inventory.stock },
+        prices: { ...inventory.prices }
+    };
 
     stockGrid.querySelectorAll('input[name^="stock-"]').forEach((input) => {
         const key = input.name.replace("stock-", "");
-        stock[key] = Math.max(0, Math.floor(Number(input.value) || 0));
-        input.value = stock[key];
+        nextInventory.stock[key] = Math.max(0, Math.floor(Number(input.value) || 0));
+        input.value = nextInventory.stock[key];
     });
 
     stockGrid.querySelectorAll('input[name^="price-"]').forEach((input) => {
         const key = input.name.replace("price-", "");
         const price = Number(input.value);
         if (input.value !== "" && Number.isFinite(price) && price >= 0) {
-            prices[key] = Math.floor(price);
+            nextInventory.prices[key] = Math.floor(price);
+            input.value = nextInventory.prices[key];
+        } else {
+            delete nextInventory.prices[key];
+            input.value = "";
         }
-        input.value = prices[key] ?? "";
     });
 
-    localStorage.setItem("pikboda-stock", JSON.stringify(stock));
-    localStorage.setItem("pikboda-prices", JSON.stringify(prices));
-    saveStatus.textContent = "Stock and prices saved successfully.";
+    saveButton.disabled = true;
+    saveStatus.textContent = "Saving shared prices and stock...";
+
+    try {
+        inventory = await window.PikBodaInventory.save(
+            nextInventory,
+            sessionStorage.getItem(managementSessionKey)
+        );
+        renderStock();
+        saveStatus.textContent = "Prices and stock saved for all devices.";
+    } catch (error) {
+        showInventoryError(error);
+    } finally {
+        saveButton.disabled = false;
+    }
 });
 
 document.getElementById("management-signout").addEventListener("click", () => {
-    sessionStorage.removeItem("pikboda-management");
-    localStorage.removeItem("pikboda-management-signed-in");
+    sessionStorage.removeItem(managementSessionKey);
     stockSection.hidden = true;
     loginSection.hidden = false;
     loginForm.reset();
     loginError.textContent = "";
+    saveStatus.textContent = "";
 });
