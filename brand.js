@@ -36,6 +36,7 @@ const brandImages = {
         "13kg": "images/Taifa 13 kg.jpg"
     },
     "lake-gas": {
+        "6kg": "images/Lake gas 6kg.jpg",
         "13kg": "images/Lake gas 13 kg.jpg"
     },
     hassgas: {
@@ -51,7 +52,12 @@ const brandImages = {
         "13kg": "images/Supa gas 13 kg.jpg"
     },
     "afri-gas": {
-        "6kg": "images/Afri 6kg.jpg"
+        "6kg": "images/Afri 6kg.jpg",
+        "13kg": "images/Afri gas 13 kg.jpg"
+    },
+    mix: {
+        "6kg": "images/6kg cylinders.jpg",
+        "13kg": "images/13 kg cylinders.jpg"
     },
     "ola-energy": {
         "6kg": "images/OLA6.jpg",
